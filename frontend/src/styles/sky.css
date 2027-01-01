@@ -1,0 +1,142 @@
+/* 시간대마다 한 벌씩 있는 색. <html data-sky="…">로 고른다(lib/sky.js).
+   하늘·땅 색은 앱 홈의 무대(HomeDepthLight)에서, 그래프의 두 번째 색(--c2)은 그 하늘에서 골랐다.
+   나는 언제나 검정, 견주는 것(주말·상대·나머지 시간)은 --c2 계열이다. */
+:root {
+  --dot: 3px; /* 도트 한 칸 */
+  --sky-ink: #202020;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-hover: rgba(255, 255, 255, 0.82);
+}
+@media (max-width: 860px) {
+  :root {
+    --dot: 2px;
+  }
+}
+
+:root,
+:root[data-sky='day'] {
+  --bg: #f3f6f9;
+  --inset: #f5f8fa;
+  --chip: #eaeff4;
+  --chip-hover: #dde5ed;
+  --line: #e5ebf1;
+  --c2: #4a90c9;
+  --c2-soft: #b5d6ee;
+  --hit: #dceefa;
+  --heat-1: #d3e7f5;
+  --heat-2: #8fc1e4;
+  --heat-3: #3f86c2;
+  --heat-4: #173f63;
+  --sky-top: #cfe3f7;
+  --sky: linear-gradient(#cfe3f7 0%, #e3effa 72%, #f5fafe 100%);
+  --land-fill: linear-gradient(#f0f5fa 0, #f6f8f2 calc(var(--dot) * 9), #eef2e8 100%);
+  --sky-ink-2: #46505c;
+  --land-ink: #202020;
+  --land-ink-2: #545a52;
+  --light-img: url('../assets/scene/day-sun.png');
+  --light-glow: rgba(255, 255, 255, 0.95);
+  --light-x: 57%;
+  --light-up: 190px;
+  --hill-far: url('../assets/scene/day-hill-far.png');
+  --hill-near: url('../assets/scene/day-hill-near.png');
+  --cloud-1: url('../assets/scene/day-cloud-1.png');
+  --cloud-2: url('../assets/scene/day-cloud-2.png');
+  --meadow: url('../assets/scene/day-meadow.png');
+  --road: url('../assets/scene/day-road.png');
+  --stars: none;
+}
+
+:root[data-sky='morning'] {
+  --bg: #f8f6f4;
+  --inset: #faf8f6;
+  --chip: #f2eeea;
+  --chip-hover: #e9e2dc;
+  --line: #efe9e4;
+  --c2: #d4772a;
+  --c2-soft: #f8d1a1;
+  --hit: #fdebd2;
+  --heat-1: #fbe3c6;
+  --heat-2: #f5b877;
+  --heat-3: #d4772a;
+  --heat-4: #7a3e0c;
+  --sky-top: #b9cbea;
+  --sky: linear-gradient(#b9cbea 0%, #f3d9cf 72%, #ffcfa6 100%);
+  --land-fill: linear-gradient(#f4dacb 0, #f2e7d9 calc(var(--dot) * 9), #e7dfcd 100%);
+  --sky-ink-2: #45434d;
+  --land-ink: #202020;
+  --land-ink-2: #575044;
+  --light-img: url('../assets/scene/morning-sun.png');
+  --light-glow: rgba(255, 226, 180, 0.95);
+  --light-x: 55%;
+  --light-up: 92px;
+  --hill-far: url('../assets/scene/morning-hill-far.png');
+  --hill-near: url('../assets/scene/morning-hill-near.png');
+  --cloud-1: url('../assets/scene/morning-cloud-1.png');
+  --cloud-2: url('../assets/scene/morning-cloud-2.png');
+  --meadow: url('../assets/scene/morning-meadow.png');
+  --road: url('../assets/scene/morning-road.png');
+}
+
+:root[data-sky='evening'] {
+  --bg: #f8f5f5;
+  --inset: #faf7f7;
+  --chip: #f3edec;
+  --chip-hover: #ebe1e0;
+  --line: #f0e9e8;
+  --c2: #db7263;
+  --c2-soft: #f4c2b5;
+  --hit: #fce5dd;
+  --heat-1: #fadacd;
+  --heat-2: #f0a392;
+  --heat-3: #cc6355;
+  --heat-4: #6f2c33;
+  --sky-top: #8793c6;
+  --sky: linear-gradient(#8793c6 0%, #efa79f 72%, #ffc078 100%);
+  --land-fill: linear-gradient(#eaab99 0, #efc2ac calc(var(--dot) * 9), #e0ad9c 100%);
+  --sky-ink-2: #2b2530;
+  --land-ink: #202020;
+  --land-ink-2: #46332f;
+  --light-img: url('../assets/scene/evening-sun.png');
+  --light-glow: rgba(255, 206, 120, 0.95);
+  --light-x: 74%;
+  --light-up: 66px;
+  --hill-far: url('../assets/scene/evening-hill-far.png');
+  --hill-near: url('../assets/scene/evening-hill-near.png');
+  --cloud-1: url('../assets/scene/evening-cloud-1.png');
+  --cloud-2: url('../assets/scene/evening-cloud-2.png');
+  --meadow: url('../assets/scene/evening-meadow.png');
+  --road: url('../assets/scene/evening-road.png');
+}
+
+:root[data-sky='night'] {
+  --bg: #f4f5fa;
+  --inset: #f6f7fb;
+  --chip: #eceef6;
+  --chip-hover: #e0e4f0;
+  --line: #e8ebf4;
+  --c2: #7585d0;
+  --c2-soft: #c6cef0;
+  --hit: #e6e9fa;
+  --heat-1: #dadff6;
+  --heat-2: #a3afe6;
+  --heat-3: #6272c4;
+  --heat-4: #25306f;
+  --sky-top: #18244f;
+  --sky: linear-gradient(#18244f 0%, #22346c 72%, #30488a 100%);
+  --land-fill: linear-gradient(#2c4078 0, #2b3e73 calc(var(--dot) * 9), #1f2d5c 100%);
+  --sky-ink: #ffffff;
+  --sky-ink-2: #c9d3f2;
+  --land-ink: #ffffff;
+  --land-ink-2: #bcc7ea;
+  --light-img: url('../assets/scene/night-moon.png');
+  --light-glow: rgba(200, 214, 255, 0.36);
+  --light-x: 57%;
+  --light-up: 210px;
+  --hill-far: url('../assets/scene/night-hill-far.png');
+  --hill-near: url('../assets/scene/night-hill-near.png');
+  --cloud-1: url('../assets/scene/night-cloud-1.png');
+  --cloud-2: url('../assets/scene/night-cloud-2.png');
+  --meadow: url('../assets/scene/night-meadow.png');
+  --road: url('../assets/scene/night-road.png');
+  --stars: url('../assets/scene/night-stars.png');
+}

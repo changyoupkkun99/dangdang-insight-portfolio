@@ -1,0 +1,8 @@
+.DS_Store
+
+# 서버 비밀값과 터널 상태
+.env
+tailscale/
+
+# 자동 배포가 웹 이미지에 넣는 커밋 표시(서버에서만 생김)
+backend/.build-commit

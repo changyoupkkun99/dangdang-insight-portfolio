@@ -1,0 +1,102 @@
+# 댕댕 인사이트 전체 구성 (F1311). OCI 서버 한 대에서 운영 플랫폼과 나란히 돈다.
+#   docker compose up -d --build
+# 서비스 이름은 모두 insight- 로 시작한다. 운영 네트워크(dangdang_default)에 붙는 서비스가
+# 운영 쪽 이름(kafka, postgres, elasticsearch …)을 가로채지 않게 하기 위해서다.
+# 메모리는 서비스마다 상한을 둔다(서버 공용, 합계 약 4.5GB 이내).
+name: dangdang-insight
+
+include:
+  - compose/stream.yml   # 수집기 → Kafka → Flink, 검색 색인(Elasticsearch + nori)
+  - compose/batch.yml    # HDFS, Airflow + Spark 일 배치, 추천
+
+services:
+  insight-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: insight
+      POSTGRES_USER: insight_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      INSIGHT_PIPELINE_PASSWORD: ${INSIGHT_PIPELINE_PASSWORD:?INSIGHT_PIPELINE_PASSWORD}
+      INSIGHT_WEB_PASSWORD: ${INSIGHT_WEB_PASSWORD:?INSIGHT_WEB_PASSWORD}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?AIRFLOW_DB_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=60", "-c", "timezone=Asia/Seoul"]
+    volumes:
+      - insight-db:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insight_admin -d insight"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  insight-web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://insight_web:${INSIGHT_WEB_PASSWORD}@insight-db:5432/insight
+      SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY}
+      ALLOWED_HOSTS: ${PUBLIC_HOST},insight-web,localhost
+      CSRF_TRUSTED_ORIGINS: https://${PUBLIC_HOST}
+      INSIGHT_UID_PEPPER: ${INSIGHT_UID_PEPPER:?INSIGHT_UID_PEPPER}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY}
+      FIREBASE_WEB_APP_ID: ${FIREBASE_WEB_APP_ID}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+      AI_MONTHLY_BUDGET_USD: ${AI_MONTHLY_BUDGET_USD:-5}
+      AI_USER_DAILY_LIMIT: ${AI_USER_DAILY_LIMIT:-5}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-claude-sonnet-5-6}
+      AI_CHAT_EFFORT: ${AI_CHAT_EFFORT:-medium}
+      AI_CHAT_USER_DAILY_LIMIT: ${AI_CHAT_USER_DAILY_LIMIT:-100}
+      AI_DAILY_CALL_LIMIT: ${AI_DAILY_CALL_LIMIT:-2000}
+      # 산책 일기 AI 도우미(선택): GMS 키를 먼저 쓰고, 안 되면 위 ANTHROPIC_API_KEY로 부른다. 숫자 칸은 비우면 시작이 멈추므로 기본값을 둔다.
+      # DIARY_AI_ENABLED가 1이 아니면 키가 있어도 부르지 않는다(처리방침을 고친 뒤에 켠다).
+      DIARY_AI_ENABLED: ${DIARY_AI_ENABLED:-0}
+      GMS_API_KEY: ${GMS_API_KEY:-}
+      DIARY_AI_MODEL: ${DIARY_AI_MODEL:-claude-sonnet-5-5}
+      DIARY_AI_MONTHLY_BUDGET_USD: ${DIARY_AI_MONTHLY_BUDGET_USD:-5}
+      DIARY_AI_DAILY_CALL_LIMIT: ${DIARY_AI_DAILY_CALL_LIMIT:-500}
+      DIARY_AI_USER_DAILY_LIMIT: ${DIARY_AI_USER_DAILY_LIMIT:-1000}
+      DIARY_AI_GMS_TIMEOUT_SECONDS: ${DIARY_AI_GMS_TIMEOUT_SECONDS:-8}
+      DIARY_AI_TIMEOUT_SECONDS: ${DIARY_AI_TIMEOUT_SECONDS:-15}
+      DIARY_AI_WRITE_GMS_TIMEOUT_SECONDS: ${DIARY_AI_WRITE_GMS_TIMEOUT_SECONDS:-20}
+      DIARY_AI_WRITE_TIMEOUT_SECONDS: ${DIARY_AI_WRITE_TIMEOUT_SECONDS:-40}
+      SYNC_STALE_HOURS: ${SYNC_STALE_HOURS:-6}
+      API_THROTTLE: 240/min
+      ES_URL: http://insight-es:9200
+      FLINK_URL: http://insight-flink-jm:8081
+      HDFS_WEB_URL: http://insight-namenode:9870
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP:-kafka:9092}
+      NUM_PROXIES: "1"
+    depends_on:
+      insight-db:
+        condition: service_healthy
+    networks: [default, prod]
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  # 공개 주소: Tailscale Funnel → insight-web:8000 (OCI 방화벽은 열지 않는다).
+  insight-tunnel:
+    image: tailscale/tailscale:stable
+    hostname: dangdang-insight
+    command: tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale
+    volumes:
+      - ./tailscale:/var/lib/tailscale
+    mem_limit: 128m
+    cpus: 0.25
+    restart: unless-stopped
+
+volumes:
+  insight-db:
+
+networks:
+  # 운영 플랫폼(Kafka·앱 DB)이 있는 네트워크. 수집기·Flink·웹만 붙는다.
+  prod:
+    external: true
+    name: dangdang_default

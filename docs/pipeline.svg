@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 910" width="1600" height="910">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#202020"/></marker></defs>
+<rect width="1600" height="910" fill="#ffffff"/>
+<text x="40" y="52" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="30" font-weight="800" fill="#202020">댕댕 인사이트 데이터 흐름</text>
+<text x="420" y="52" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="16" fill="#6b6b6b">실제 댕댕워커즈 사용자 기록 → 수집 → 스트림 정제 → 배치·추천·검색 → 내 통계 화면</text>
+<text x="40" y="96" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#6b6b6b">스트림 (60초마다)</text>
+<text x="40" y="326" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#6b6b6b">검색</text>
+<text x="40" y="486" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#6b6b6b">일 배치 (매일 03:30 KST)</text>
+<text x="40" y="696" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#6b6b6b">로그인·AI</text>
+<rect x="40" y="108" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="58" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">원천</text>
+<text x="58" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">운영 앱 DB</text>
+<text x="58" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">PostgreSQL (OCI)</text>
+<text x="58" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">회원·하루 걸음·15분 걸음</text>
+<text x="58" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">열 단위 SELECT 권한만</text>
+<rect x="315" y="108" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="333" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">수집</text>
+<text x="333" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">수집기</text>
+<text x="333" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">Python · 60초 주기</text>
+<text x="333" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">UID → HMAC 가명 키</text>
+<text x="333" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">바뀐 행만 (체크포인트)</text>
+<rect x="590" y="108" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="608" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">전달</text>
+<text x="608" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Kafka</text>
+<text x="608" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">insight.walker</text>
+<text x="608" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">insight.step.daily</text>
+<text x="608" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">insight.step.interval · 7일 보관</text>
+<rect x="865" y="108" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="883" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">정제</text>
+<text x="883" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Flink SQL</text>
+<text x="883" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">요일·주말·시간대</text>
+<text x="883" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">활동 수준·키워드 붙이기</text>
+<text x="883" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">30초 체크포인트</text>
+<rect x="1140" y="108" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="1158" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">저장</text>
+<text x="1158" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">PostgreSQL insight</text>
+<text x="1158" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">walker · step_daily</text>
+<text x="1158" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">step_interval (upsert)</text>
+<text x="1158" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">updated_at 트리거</text>
+<path d="M270,183.0 L309,183.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M545,183.0 L584,183.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M820,183.0 L859,183.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1095,183.0 L1134,183.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="865" y="338" width="230" height="110" rx="18" fill="#F5F5F5"/>
+<text x="883" y="372" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">색인기</text>
+<text x="883" y="398" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">60초 · 바뀐 날만 다시 색인</text>
+<text x="883" y="419" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">탈퇴 계정 문서 삭제</text>
+<rect x="1140" y="338" width="230" height="110" rx="18" fill="#F5F5F5"/>
+<text x="1158" y="372" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Elasticsearch</text>
+<text x="1158" y="398" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">nori 형태소 분석</text>
+<text x="1158" y="419" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">하루 1문서 · 강조 표시</text>
+<path d="M1180,258 L1180,288 L980.0,288 L980.0,332" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1095,393.0 L1134,393.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="315" y="498" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="333" y="522" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">일정</text>
+<text x="333" y="546" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Airflow</text>
+<text x="333" y="572" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">DAG insight_daily</text>
+<text x="333" y="593" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">load_hdfs → aggregate</text>
+<text x="333" y="614" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">→ trend → recommend</text>
+<rect x="590" y="498" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="608" y="522" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">보관</text>
+<text x="608" y="546" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">HDFS</text>
+<text x="608" y="572" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">Parquet · dt=날짜 파티션</text>
+<text x="608" y="593" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">달마다 월 폴더로 합치기</text>
+<text x="608" y="614" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">탈퇴 계정 다시 쓰기</text>
+<rect x="865" y="498" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="883" y="522" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">계산</text>
+<text x="883" y="546" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Spark</text>
+<text x="883" y="572" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">28일 지표 · 또래 분포</text>
+<text x="883" y="593" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">주간 추이</text>
+<text x="883" y="614" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">31차원 걷기 패턴</text>
+<rect x="1140" y="498" width="230" height="150" rx="18" fill="#F5F5F5"/>
+<text x="1158" y="522" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#6b6b6b">저장</text>
+<text x="1158" y="546" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">결과 표 + pgvector</text>
+<text x="1158" y="572" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">user_metric · peer_distribution</text>
+<text x="1158" y="593" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">weekly_trend · walk_pattern</text>
+<text x="1158" y="614" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">similar_walker (코사인 상위 5)</text>
+<path d="M545,573.0 L584,573.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M820,573.0 L859,573.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1095,573.0 L1134,573.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M980.0,288 L430.0,288 L430.0,492" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="442.0" y="314" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" fill="#6b6b6b">insight 표를 읽어 날짜별로 적재</text>
+<rect x="1415" y="108" width="150" height="540" rx="18" fill="#202020"/>
+<text x="1433" y="132" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#d8d8d8">서비스</text>
+<text x="1433" y="156" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#ffffff">Django</text>
+<text x="1433" y="182" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">REST API</text>
+<text x="1433" y="203" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">읽기 전용</text>
+<text x="1433" y="224" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">400·404·503</text>
+<text x="1433" y="245" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">오류 구분</text>
+<path d="M1370,183.0 L1409,183.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1370,393.0 L1409,393.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1370,573.0 L1409,573.0" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="315" y="708" width="400" height="130" rx="18" fill="#F5F5F5"/>
+<text x="333" y="742" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Firebase (앱과 같은 계정)</text>
+<text x="333" y="768" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">Google·Apple 로그인 → ID 토큰</text>
+<text x="333" y="789" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">Firestore 본인 기록 → 최애 캐릭터</text>
+<rect x="865" y="708" width="300" height="130" rx="18" fill="#F5F5F5"/>
+<text x="883" y="742" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#202020">Claude Sonnet 5.5</text>
+<text x="883" y="768" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">2~3줄 AI 요약 · 근거 있는 답변</text>
+<text x="883" y="789" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">월 $20 · 하루 300회 상한</text>
+<rect x="1415" y="708" width="150" height="130" rx="18" fill="#202020"/>
+<text x="1433" y="742" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="19" font-weight="800" fill="#ffffff">Vue 화면</text>
+<text x="1433" y="768" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">브라우저</text>
+<text x="1433" y="789" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#d8d8d8">HTTPS (Funnel)</text>
+<path d="M1015,708 L1015,678 L1445,678 L1445,654" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1035" y="670" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" fill="#6b6b6b">요약·답변 요청 (Django가 부름)</text>
+<path d="M515,838 L515,856 L1455,856 L1455,844" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="535" y="852" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="13" fill="#6b6b6b">로그인 팝업 · 토큰은 Django가 검증</text>
+<path d="M1510.0,648 L1510.0,702" fill="none" stroke="#202020" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="40" y="898" font-family="Apple SD Gothic Neo, 'Noto Sans KR', sans-serif" font-size="14" fill="#6b6b6b">개인정보: UID는 가명 키로만 저장 · Kafka 7일 · 탈퇴 계정은 표·색인·HDFS에서 지움 · 또래 비교는 10명 이상일 때만 · 원천 DB는 읽기만</text>
+</svg>

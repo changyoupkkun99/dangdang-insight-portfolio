@@ -1,0 +1,159 @@
+# 배치 단계 (F1304·F1307·F1305·F1312·F1315): HDFS + Airflow(Spark local) 일 배치와 추천.
+# 루트 docker-compose.yml이 include한다. 경로는 이 파일(compose/) 기준이다.
+# - 호스트 포트를 열지 않는다. Airflow 웹 UI만 ui 프로필에서 잠깐 127.0.0.1:18093에 띄운다.
+# - 운영 네트워크(dangdang_default)에 붙지 않는다. 기본 네트워크에서 insight-db와 HDFS만 쓴다.
+# - 메모리 상한 합계(상시): 이름 노드 512m + 데이터 노드 384m + 스케줄러(Spark 포함) 1400m = 약 2.3GB.
+#   docker compose up -d --no-deps insight-namenode insight-datanode
+#   docker compose run --rm insight-airflow-init
+#   docker compose up -d --no-deps insight-airflow-scheduler
+#   docker compose --profile ui up -d --no-deps insight-airflow-webserver   # 화면 캡처할 때만(1g, 끝나면 내린다)
+
+x-batch-logging: &batch-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-airflow-env: &airflow-env
+  TZ: Asia/Seoul
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__PARALLELISM: "1"
+  AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+  AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+  AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+  AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul
+  AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?AIRFLOW_FERNET_KEY}
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?AIRFLOW_DB_PASSWORD}@insight-db:5432/airflow
+  AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE: "2"
+  AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW: "3"
+  AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "True"
+  AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
+  AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "60"
+  AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "300"
+  AIRFLOW__SCHEDULER__CATCHUP_BY_DEFAULT: "False"
+  AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: Asia/Seoul
+  AIRFLOW__WEBSERVER__WORKERS: "1"
+  AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "False"
+  AIRFLOW__WEBSERVER__WARN_DEPLOYMENT_EXPOSURE: "False"
+  AIRFLOW__OPENLINEAGE__DISABLED: "True"
+  # 배치 작업이 쓰는 값 (비밀번호는 서버 .env에서만 온다)
+  INSIGHT_DSN: postgresql://insight_pipeline:${INSIGHT_PIPELINE_PASSWORD:?INSIGHT_PIPELINE_PASSWORD}@insight-db:5432/insight
+  INSIGHT_HDFS_BASE: hdfs://insight-namenode:8020/dangdang
+  INSIGHT_SPARK_MASTER: local[2]
+  INSIGHT_SPARK_DRIVER_MEMORY: 576m
+
+x-airflow-common: &airflow-common
+  build:
+    context: ../pipeline/batch
+  image: dangdang-insight/batch:airflow2.10.5-spark3.5.10
+  environment: *airflow-env
+  volumes:
+    - ../pipeline/batch/dags:/opt/airflow/dags:ro
+    - ../pipeline/batch/jobs:/opt/insight/jobs:ro
+    - ../pipeline/batch/tests:/opt/insight/tests:ro
+    - ../pipeline/batch/tools:/opt/insight/tools:ro
+    - insight-airflow-logs:/opt/airflow/logs
+  logging: *batch-logging
+
+x-hdfs-common: &hdfs-common
+  build:
+    context: ../pipeline/hdfs
+  image: dangdang-insight/hdfs:3.4.3
+  logging: *batch-logging
+
+services:
+  insight-namenode:
+    <<: *hdfs-common
+    hostname: insight-namenode
+    command: ["namenode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 256m
+      HDFS_NAMENODE_OPTS: "-XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -XX:MaxMetaspaceSize=96m"
+    volumes:
+      - insight-hdfs-name:/hadoop/dfs/name
+    healthcheck:
+      # 안전 모드가 풀려야(쓰기 가능) 건강하다고 본다
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeInfo' | grep -q '\"Safemode\" : \"\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+  insight-datanode:
+    <<: *hdfs-common
+    hostname: insight-datanode
+    command: ["datanode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 192m
+      HDFS_DATANODE_OPTS: "-XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -XX:MaxMetaspaceSize=96m"
+    volumes:
+      - insight-hdfs-data:/hadoop/dfs/data
+    depends_on:
+      insight-namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9864/jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo' | grep -q insight-namenode"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  # 한 번만 도는 메타데이터 DB 준비 (airflow DB는 insight-db에 있고 역할 airflow가 주인이다)
+  insight-airflow-init:
+    <<: *airflow-common
+    command: ["db", "migrate"]
+    mem_limit: 768m
+    cpus: 0.5
+    restart: "no"
+
+  insight-airflow-scheduler:
+    <<: *airflow-common
+    command: ["scheduler"]
+    depends_on:
+      insight-airflow-init:
+        condition: service_completed_successfully
+      insight-namenode:
+        condition: service_healthy
+      insight-datanode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    # LocalExecutor라 작업(Spark local[2], 드라이버 576m)도 이 컨테이너 안에서 돈다
+    mem_limit: 1400m
+    cpus: 1.0
+    restart: unless-stopped
+
+  # 화면 캡처용. 기본으로 뜨지 않는다. 로그인 없이 읽기 전용(Viewer)으로만 보인다.
+  insight-airflow-webserver:
+    <<: *airflow-common
+    profiles: ["ui"]
+    command: ["webserver"]
+    environment:
+      <<: *airflow-env
+      # 워커 교체 때 잠깐 워커가 둘이 되며 메모리가 튀지 않게 교체를 끈다
+      AIRFLOW__WEBSERVER__WORKER_REFRESH_BATCH_SIZE: "0"
+    ports:
+      - "127.0.0.1:18093:8080"
+    volumes:
+      - ../pipeline/batch/dags:/opt/airflow/dags:ro
+      - ../pipeline/batch/jobs:/opt/insight/jobs:ro
+      - ../pipeline/batch/conf/webserver_config.py:/opt/airflow/webserver_config.py:ro
+      - insight-airflow-logs:/opt/airflow/logs
+    mem_limit: 1g
+    cpus: 0.5
+    restart: unless-stopped
+
+volumes:
+  insight-hdfs-name:
+  insight-hdfs-data:
+  insight-airflow-logs:

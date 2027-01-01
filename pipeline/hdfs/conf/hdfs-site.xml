@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 단일 데이터 노드, 복제 1. 호스트 포트는 열지 않고 도커 네트워크 안에서만 쓴다. -->
+<configuration>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>file:///hadoop/dfs/name</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>file:///hadoop/dfs/data</value></property>
+
+  <!-- RPC 8020, WebHDFS·웹 UI 9870. 모든 주소에서 받되 컨테이너 밖으로는 내보내지 않는다. -->
+  <property><name>dfs.namenode.rpc-address</name><value>insight-namenode:8020</value></property>
+  <property><name>dfs.namenode.rpc-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.namenode.servicerpc-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.namenode.http-address</name><value>insight-namenode:9870</value></property>
+  <property><name>dfs.namenode.http-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+
+  <!-- 도커 IP는 역방향 DNS가 없어서 이름 확인을 끈다 -->
+  <property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>
+
+  <!-- 내부 전용 단일 사용자 클러스터: Airflow(사용자 airflow)가 /dangdang 아래에 쓴다 -->
+  <property><name>dfs.permissions.enabled</name><value>false</value></property>
+
+  <!-- 작은 서버: 스레드와 안전 모드 대기를 줄인다 -->
+  <property><name>dfs.namenode.handler.count</name><value>5</value></property>
+  <property><name>dfs.namenode.service.handler.count</name><value>3</value></property>
+  <property><name>dfs.datanode.handler.count</name><value>3</value></property>
+  <property><name>dfs.namenode.safemode.extension</name><value>5000</value></property>
+  <property><name>dfs.client.block.write.replace-datanode-on-failure.enable</name><value>false</value></property>
+</configuration>

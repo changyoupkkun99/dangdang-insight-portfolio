@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 댕댕 인사이트 HDFS 공통 설정. 컨테이너 안(도커 기본 네트워크)에서만 쓴다. -->
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://insight-namenode:8020</value>
+  </property>
+  <!-- 웹 UI·WebHDFS에서 사용자를 밝히지 않은 요청이 쓰는 이름 -->
+  <property>
+    <name>hadoop.http.staticuser.user</name>
+    <value>hadoop</value>
+  </property>
+  <!-- 지운 파일은 휴지통 없이 바로 지운다(삭제한 계정의 사본이 남지 않게) -->
+  <property>
+    <name>fs.trash.interval</name>
+    <value>0</value>
+  </property>
+</configuration>

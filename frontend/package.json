@@ -1,0 +1,28 @@
+{
+  "name": "dangdang-insight-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:demo": "VITE_STATIC_DEMO=1 vite build --base=/dangdang-insight/ --outDir dist-demo && node scripts/copy-pages.mjs dist-demo",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^29.1.1",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  }
+}
