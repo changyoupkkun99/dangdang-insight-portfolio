@@ -1,0 +1,1 @@
+var e=new Set([`sync_stale`,`not_found`,`search_unavailable`,`pipeline_unavailable`,`ai_limit`]);function t(e,t={}){return e?e.code&&t[e.code]?t[e.code]:e.message?e.message:t.default||`불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.`:``}function n(e){return e?e.status>0?`${e.status} ${e.code??``}`.trim():e.code??``:``}var r=t=>!!(t&&e.has(t.code));export{t as n,r,n as t};
