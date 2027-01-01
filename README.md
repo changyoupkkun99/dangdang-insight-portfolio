@@ -11,6 +11,7 @@ SSAFY 16기 대전 6반 관통 프로젝트로 2026년 12월 11일부터 24일�
 
 - 운영 사이트: <https://dangdang-insight.tail81ab5d.ts.net> (앱과 같은 계정으로 로그인하면 내 기록이 나옵니다)
 - 댕댕워커즈 앱: [App Store](https://apps.apple.com/kr/app/id6824345558), [Google Play](https://play.google.com/store/apps/details?id=com.solom.picrewclone)
+- 정리한 글: [이창엽의 노션 포트폴리오](https://app.notion.com/p/4485041f766f81bb8176d35f50536eeb)
 
 ## 왜 만들었나요
 
